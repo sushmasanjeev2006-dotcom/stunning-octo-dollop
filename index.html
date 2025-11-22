@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Princess Portal</title>
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: url('https://static.animecorner.me/2023/07/rezero-s3-scaled.jpg');
+  background-size: cover;
+  backdrop-filter: blur(6px);
+  color: white;
+}
+
+.container {
+  background: rgba(0,0,0,0.7);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.hidden { display:none; }
+
+button {
+  padding:10px 20px;
+  font-size:16px;
+  margin-top:10px;
+  cursor:pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  gap: 5px;
+}
+
+.cell {
+  width: 100px;
+  height: 100px;
+  background: black;
+  color: white;
+  font-size: 36px;
+  text-align: center;
+  line-height: 100px;
+  cursor: pointer;
+}
+
+img { max-width:200px; margin-top:10px; }
+
+input {
+  padding:10px;
+  margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div id="loginScreen">
+  <h1>Princess Portal Login</h1>
+  <input id="username" placeholder="Username"><br>
+  <input id="password" type="password" placeholder="Password"><br>
+  <button onclick="login()">Enter Portal</button>
+  <div id="loginError"></div>
+</div>
+
+<div id="portal" class="hidden">
+  <h1>Welcome to the Princess Portal ✨</h1>
+
+  <h2>Bracelet</h2>
+  <img src="https://i.pinimg.com/originals/9a/19/21/9a192164d7f0f2dea3b4b182c221d97d.jpg">
+
+  <h2>Level 1: Re:Zero Quiz</h2>
+  <div id="quiz1"></div>
+  <button onclick="submitQuiz1()">Submit Quiz 1</button>
+  <div id="quiz1Result"></div>
+
+  <h2>Level 2: About Me Quiz</h2>
+  <div id="quiz2"></div>
+  <button onclick="submitQuiz2()">Submit Quiz 2</button>
+  <div id="quiz2Result"></div>
+
+  <h2>Tic Tac Toe (VS AI)</h2>
+  <div class="grid" id="board"></div>
+  <button onclick="resetGame()">Restart Game</button>
+
+  <h2>Certificate</h2>
+  <div id="certificate"></div>
+</div>
+
+</div>
+
+<script>
+const correctUser = "Shub@princess";
+const correctPass = "Fast-text";
+
+function login(){
+  const u = document.getElementById("username").value;
+  const p = document.getElementById("password").value;
+  if(u===correctUser && p===correctPass){
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("portal").classList.remove("hidden");
+  } else {
+    document.getElementById("loginError").innerText = "Wrong login!";
+  }
+}
+
+const quiz1Questions = [
+ {q:"Who is Subaru’s main love interest?", a:["Emilia","Rem","Beatrice","Ram"], c:0},
+ {q:"What power does Subaru have?", a:["Time travel","Return by Death","Flight","Fire"], c:1},
+ {q:"Who is the pink-haired maid?", a:["Ram","Rem","Emilia","Elsa"], c:0},
+ {q:"Who kills Subaru first?", a:["Elsa","Rem","Ram","Witch"], c:0},
+ {q:"Who owns Roswaal Mansion?", a:["Felix","Roswaal","Otto","Betelgeuse"], c:1},
+ {q:"What spirit helps Emilia?", a:["Puck","Ram","Otto","Subaru"], c:0},
+ {q:"Who is the blue-haired maid?", a:["Rem","Ram","Beatrice","Crusch"], c:0},
+ {q:"Who is the Sin Archbishop of Sloth?", a:["Otto","Roswaal","Betelgeuse","Felix"], c:2},
+ {q:"Where is Subaru from?", a:["Fantasy world","Earth","Japan","Lugunica"], c:2},
+ {q:"Who is the witch of envy?", a:["Satella","Emilia","Rem","Ram"], c:0}
+];
+
+const quiz2Questions = [
+ {q:"What's my spelling?", a:["SHELLY","SHELY","SHAILLY","SHAILY"], c:2},
+ {q:"My fav fast food?", a:["pizza","momos","golgappe","burger"], c:2},
+ {q:"My fav color?", a:["Blue","Green","Pink","Black"], c:0},
+ {q:"My fav hobbie?", a:["Kalesh","gossips","gussa hona","All of these"], c:3}
+];
+
+function loadQuizzes(){
+  const q1 = document.getElementById("quiz1");
+  quiz1Questions.forEach((item,i)=>{
+    let html = "<p>"+item.q+"</p>";
+    item.a.forEach((opt,j)=>{
+      html += `<label><input type="radio" name="q1_${i}" value="${j}"> ${opt}</label><br>`;
+    });
+    q1.innerHTML += html;
+  });
+
+  const q2 = document.getElementById("quiz2");
+  quiz2Questions.forEach((item,i)=>{
+    let html = "<p>"+item.q+"</p>";
+    item.a.forEach((opt,j)=>{
+      html += `<label><input type="radio" name="q2_${i}" value="${j}"> ${opt}</label><br>`;
+    });
+    q2.innerHTML += html;
+  });
+}
+loadQuizzes();
+
+function submitQuiz1(){
+  let score = 0;
+  quiz1Questions.forEach((item,i)=>{
+    const ans = document.querySelector(`input[name="q1_${i}"]:checked`);
+    if(ans && parseInt(ans.value)===item.c) score++;
+  });
+  document.getElementById("quiz1Result").innerText = "Score: "+score+"/10";
+}
+
+function submitQuiz2(){
+  let score = 0;
+  let answers = "";
+  quiz2Questions.forEach((item,i)=>{
+    const ans = document.querySelector(`input[name="q2_${i}"]:checked`);
+    if(ans && parseInt(ans.value)===item.c) score++;
+    answers += `Q${i+1} Correct: ${item.a[item.c]}\n`;
+  });
+  document.getElementById("quiz2Result").innerText = "Score: "+score+"/4\n"+answers;
+  generateCertificate();
+}
+
+function generateCertificate(){
+  document.getElementById("certificate").innerHTML = `
+    <h3>Certificate of Completion and Now you are struck in this friendship, you got no chance to stepback now</h3>
+    <p>This certifies you passed the Princess Portal plus you still have to parcel me the Golgappe</p>
+  `;
+}
+
+let board = ["","","","","","","","",""];
+let gameOver = false;
+
+const boardDiv = document.getElementById("board");
+
+function drawBoard(){
+  boardDiv.innerHTML = "";
+  board.forEach((val,i)=>{
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.innerText = val;
+    cell.onclick = ()=>playerMove(i);
+    boardDiv.appendChild(cell);
+  });
+}
+drawBoard();
+
+function playerMove(i){
+  if(board[i] || gameOver) return;
+  board[i] = "X";
+  checkWin();
+  aiMove();
+}
+
+function aiMove(){
+  if(gameOver) return;
+  let empty = board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+  if(empty.length===0) return;
+  const i = empty[Math.floor(Math.random()*empty.length)];
+  board[i] = "O";
+  checkWin();
+}
+
+function checkWin(){
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  wins.forEach(w=>{
+    if(board[w[0]] && board[w[0]]===board[w[1]] && board[w[1]]===board[w[2]]){
+      gameOver=true;
+      alert(board[w[0]]+" Wins!");
+    }
+  });
+  drawBoard();
+}
+
+function resetGame(){
+  board = ["","","","","","","","",""];
+  gameOver=false;
+  drawBoard();
+}
+</script>
+</body>
+</html>
